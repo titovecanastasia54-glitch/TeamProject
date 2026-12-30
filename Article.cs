@@ -2,7 +2,7 @@ using System;
 
 namespace TeamProject
 {
-    class Article
+    class Article : IRateAndCopy
     {
         public Person Author { get; set; }
         public string Title { get; set; }
@@ -20,6 +20,11 @@ namespace TeamProject
             Author = new Person();
             Title = "Без названия";
             Rating = 0.0;
+        }
+
+        public virtual object DeepCopy()
+        {
+            return new Article((Person)Author.DeepCopy(), Title, Rating);
         }
 
         public override string ToString()

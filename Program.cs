@@ -6,88 +6,89 @@ namespace TeamProject
     {
         static void Main(string[] args)
         {
-            Magazine magazine = new Magazine();
-            Console.WriteLine("Журнал по умолчанию (краткая информация):");
+            Console.WriteLine("1. Сравнение двух объектов Edition с одинаковыми данными");
+            Edition edition1 = new Edition("Наука и жизнь", new DateTime(2025, 12, 1), 5000);
+            Edition edition2 = new Edition("Наука и жизнь", new DateTime(2025, 12, 1), 5000);
+            Console.WriteLine("Первый объект: " + edition1.ToString());
+            Console.WriteLine("Второй объект: " + edition2.ToString());
+            Console.WriteLine("Ссылки равны (ReferenceEquals): " + ReferenceEquals(edition1, edition2));
+            Console.WriteLine("Объекты равны (Equals): " + edition1.Equals(edition2));
+            Console.WriteLine("Объекты равны (операция ==): " + (edition1 == edition2));
+            Console.WriteLine("Объекты не равны (операция !=): " + (edition1 != edition2));
+            Console.WriteLine("Хэш-код первого объекта: " + edition1.GetHashCode());
+            Console.WriteLine("Хэш-код второго объекта: " + edition2.GetHashCode());
+
+            Console.WriteLine("\n2. Попытка задать отрицательный тираж");
+            try
+            {
+                edition1.Circulation = -100;
+            }
+            catch (ArgumentException ex)
+            {
+                Console.WriteLine("Ошибка: " + ex.Message);
+            }
+
+            Console.WriteLine("\n3. Журнал со статьями и редакторами");
+            Magazine magazine = new Magazine("Наука и жизнь", Frequency.Monthly, new DateTime(2025, 12, 1), 5000);
+            Person editor1 = new Person("Петр", "Петров", new DateTime(1985, 3, 10));
+            Person editor2 = new Person("Анна", "Сидорова", new DateTime(1990, 5, 20));
+            Person editor3 = new Person("Иван", "Иванов", new DateTime(1975, 7, 15));
+            magazine.AddEditors(editor1, editor2, editor3);
+            magazine.AddArticles(
+                new Article(new Person("Петр", "Петров", new DateTime(1985, 3, 10)), "Космос", 8.5),
+                new Article(new Person("Анна", "Сидорова", new DateTime(1990, 5, 20)), "Генетика", 9.0),
+                new Article(new Person("Мария", "Кузнецова", new DateTime(1980, 10, 10)), "Наука и жизнь", 7.5),
+                new Article(new Person("Олег", "Смирнов", new DateTime(1992, 2, 2)), "История космоса", 6.0)
+            );
+            Console.WriteLine(magazine.ToString());
+            Console.WriteLine("\nКраткая информация:");
             Console.WriteLine(magazine.ToShortString());
 
-            Console.WriteLine("\nИндексатор:");
-            Console.WriteLine("Weekly: " + magazine[Frequency.Weekly]);
-            Console.WriteLine("Monthly: " + magazine[Frequency.Monthly]);
-            Console.WriteLine("Yearly: " + magazine[Frequency.Yearly]);
+            Console.WriteLine("\n4. Свойство Edition журнала");
+            Console.WriteLine(magazine.Edition.ToString());
 
-            magazine.Name = "Наука и жизнь";
-            magazine.Frequency = Frequency.Weekly;
-            magazine.ReleaseDate = new DateTime(2025, 12, 1);
-            magazine.Circulation = 5000;
-            magazine.Articles = new Article[]
-            {
-                new Article(new Person("Петр", "Петров", new DateTime(1985, 3, 10)), "Космос", 8.5)
-            };
-            Console.WriteLine("\nЖурнал после изменения свойств (полная информация):");
+            Console.WriteLine("\n5. Полная копия журнала");
+            Magazine copy = (Magazine)magazine.DeepCopy();
+            magazine.Name = "Измененный журнал";
+            magazine.Circulation = 100;
+            ((Article)magazine.Articles[0]).Title = "Измененная статья";
+            ((Article)magazine.Articles[0]).Rating = 1.0;
+            ((Person)magazine.Editors[0]).Name = "Измененный редактор";
+            Console.WriteLine("Копия:");
+            Console.WriteLine(copy.ToString());
+            Console.WriteLine("\nИсходный журнал после изменений:");
             Console.WriteLine(magazine.ToString());
 
-            magazine.AddArticles(
-                new Article(new Person("Анна", "Сидорова", new DateTime(1990, 5, 20)), "Генетика", 9.0),
-                new Article(new Person("Мария", "Кузнецова", new DateTime(1980, 10, 10)), "Наука и жизнь", 7.5)
-            );
-            Console.WriteLine("\nЖурнал после добавления статей:");
-            Console.WriteLine(magazine.ToString());
-
-            Console.WriteLine("\nВведите число строк и число столбцов через пробел, запятую или точку с запятой:");
-            string input = Console.ReadLine();
-            string[] parts = input.Split(new char[] { ' ', ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
-            int nrow = int.Parse(parts[0]);
-            int ncolumn = int.Parse(parts[1]);
-
-            Article[] oneArray = new Article[nrow * ncolumn];
-            Article[,] twoArray = new Article[nrow, ncolumn];
-            Article[][] jaggedArray = new Article[nrow][];
-
-            for (int i = 0; i < oneArray.Length; i++)
+            Console.WriteLine("\n6. Статьи с рейтингом больше 7");
+            foreach (Article article in copy.GetArticlesWithRating(7))
             {
-                oneArray[i] = new Article();
-            }
-            for (int i = 0; i < nrow; i++)
-            {
-                jaggedArray[i] = new Article[ncolumn];
-                for (int j = 0; j < ncolumn; j++)
-                {
-                    twoArray[i, j] = new Article();
-                    jaggedArray[i][j] = new Article();
-                }
+                Console.WriteLine(article.ToString());
             }
 
-            int start = Environment.TickCount;
-            for (int i = 0; i < oneArray.Length; i++)
+            Console.WriteLine("\n7. Статьи, в названии которых есть \"осмос\"");
+            foreach (Article article in copy.GetArticlesWithString("осмос"))
             {
-                oneArray[i].Rating = 5.0;
+                Console.WriteLine(article.ToString());
             }
-            int timeOne = Environment.TickCount - start;
 
-            start = Environment.TickCount;
-            for (int i = 0; i < nrow; i++)
+            Console.WriteLine("\nДополнительное задание");
+            Console.WriteLine("\n8. Статьи, авторы которых не являются редакторами журнала");
+            foreach (Article article in copy)
             {
-                for (int j = 0; j < ncolumn; j++)
-                {
-                    twoArray[i, j].Rating = 5.0;
-                }
+                Console.WriteLine(article.ToString());
             }
-            int timeTwo = Environment.TickCount - start;
 
-            start = Environment.TickCount;
-            for (int i = 0; i < nrow; i++)
+            Console.WriteLine("\n9. Статьи, авторы которых являются редакторами журнала");
+            foreach (Article article in copy.GetArticlesByEditors())
             {
-                for (int j = 0; j < ncolumn; j++)
-                {
-                    jaggedArray[i][j].Rating = 5.0;
-                }
+                Console.WriteLine(article.ToString());
             }
-            int timeJagged = Environment.TickCount - start;
 
-            Console.WriteLine("\nЧисло строк: " + nrow + ", число столбцов: " + ncolumn);
-            Console.WriteLine("Одномерный массив: " + timeOne + " мс");
-            Console.WriteLine("Двумерный прямоугольный массив: " + timeTwo + " мс");
-            Console.WriteLine("Двумерный ступенчатый массив: " + timeJagged + " мс");
+            Console.WriteLine("\n10. Редакторы, у которых нет статей в журнале");
+            foreach (Person editor in copy.GetEditorsWithoutArticles())
+            {
+                Console.WriteLine(editor.ToString());
+            }
         }
     }
 }
